@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Window theme applied before Compose takes over. TV Material provides the in-app UI theme,
+      so this only needs to be a valid platform theme with no title bar / a dark backdrop.
+    -->
+    <style name="Theme.HotelWifi" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

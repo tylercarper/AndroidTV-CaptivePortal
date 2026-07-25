@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV banner (320x180 dp). Simple placeholder: dark backdrop with a wifi-mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <path
+        android:fillColor="#0B1F3A"
+        android:pathData="M0,0 h320 v180 h-320 z" />
+
+    <!-- Wifi arcs -->
+    <path
+        android:fillColor="#4C9AFF"
+        android:pathData="M160,120 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 z" />
+    <path
+        android:strokeColor="#4C9AFF"
+        android:strokeWidth="8"
+        android:fillColor="#00000000"
+        android:pathData="M135,95 q25,-22 50,0" />
+    <path
+        android:strokeColor="#7FB6FF"
+        android:strokeWidth="8"
+        android:fillColor="#00000000"
+        android:pathData="M120,80 q40,-34 80,0" />
+    <path
+        android:strokeColor="#B3D4FF"
+        android:strokeWidth="8"
+        android:fillColor="#00000000"
+        android:pathData="M105,65 q55,-46 110,0" />
+</vector>
