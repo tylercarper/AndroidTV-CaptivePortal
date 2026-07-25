@@ -5,49 +5,44 @@ on:
   push:
     branches: [main]
 
-# Lint + unit tests + assembleDebug on PRs. ubuntu-latest preinstalls the Android SDK
+# Lint + unit tests + assembleDebug. ubuntu-latest preinstalls the Android SDK
 # (build-tools incl. 37.0.0, JDKs incl. 17), so no setup-android step is needed.
-# NOTE: the Gradle/Compose app module does not exist yet (roadmap issue #1). Until it lands,
-# the build job short-circuits so CI stays green on docs/tooling-only PRs.
+
+permissions:
+  contents: read
 
 jobs:
-  preflight:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - name: Dependency preflight
-        run: bash scripts/check-build-deps.sh || true  # informational until the app module exists
-
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Check for app module
-        id: guard
-        run: |
-          if [ -f "./gradlew" ] && [ -f "settings.gradle.kts" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "No Gradle app module yet — skipping build (roadmap issue #1)."
-          fi
-
       - name: Set up JDK 17
-        if: steps.guard.outputs.present == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        if: steps.guard.outputs.present == 'true'
         uses: gradle/actions/setup-gradle@v6
 
       - name: Lint + unit tests
-        if: steps.guard.outputs.present == 'true'
-        run: ./gradlew check
+        run: ./gradlew check --no-daemon --stacktrace
 
       - name: Assemble debug APK
-        if: steps.guard.outputs.present == 'true'
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html

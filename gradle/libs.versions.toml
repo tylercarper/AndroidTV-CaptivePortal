@@ -1,0 +1,34 @@
+[versions]
+# Keep in sync with docs/SPEC.md §8 and the hotelwifi-dev skill.
+agp = "9.3.0"
+# Kotlin version used only for the Compose Compiler plugin (AGP 9 supplies the Kotlin compiler
+# itself via built-in Kotlin; this must be applied when compose is enabled). See SPEC §8.
+kotlin = "2.3.10"
+composeBom = "2026.06.01"
+tvMaterial = "1.1.0"
+activityCompose = "1.13.0"
+coreKtx = "1.15.0"
+lifecycle = "2.9.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+
+androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
+
+# Test
+junit = { group = "junit", name = "junit", version = "4.13.2" }
+
+[plugins]
+# AGP 9 has built-in Kotlin — do NOT add org.jetbrains.kotlin.android here (see SPEC §8 / dev skill).
+# The Compose Compiler plugin IS still required when compose is enabled (Kotlin 2.0+).
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
