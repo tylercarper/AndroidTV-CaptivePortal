@@ -33,10 +33,22 @@ lives in the `hotelwifi-workflow` skill under `.claude/skills/`. Build/run/debug
 ## Building & running (quick reference)
 
 ```bash
-./gradlew check           # lint + unit tests
-./gradlew assembleDebug   # debug APK
+./gradlew check                     # lint + unit tests
+./gradlew assembleDebug             # debug APK
+./gradlew connectedDebugAndroidTest # instrumented UI tests (needs a booted emulator)
 adb install -r app/build/outputs/apk/debug/app-debug.apk   # sideload to a real Android TV
 ```
 
-The Gradle/Compose app module does not exist yet — it lands via roadmap issue #1. Until then the build
-tasks are expected to no-op.
+## Validate every change in the emulator
+
+The rule: **every app change is seen running in the Android TV emulator and covered by a functional
+test.** The one-command loop:
+
+```bash
+scripts/run-emulator.sh                     # build → boot AVD → install → launch → screenshot
+scripts/run-emulator.sh --portal http://marriottwifi.com   # exercise the sign-in-prompt path
+scripts/run-emulator.sh --no-build          # fast re-run against the current APK
+```
+
+Details, gotchas, and how to write instrumented UI tests live in the `hotelwifi-run` skill under
+`.claude/skills/`.
