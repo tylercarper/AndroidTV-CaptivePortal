@@ -28,9 +28,15 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 Keep messages about *what changed and why*. Never put model identifiers, tokens, or internal hostnames
 in commits, PR text, or code.
 
-## 3. Opening a PR — no `gh` assumed
-`gh` is **not installed** here and there is no configured git remote object; pushes work through the
-session's git proxy. Create PRs via the GitHub REST API with the session token:
+## 3. Opening a PR
+Prefer the `gh` CLI when it is available and authenticated (`gh auth status`) — it is the simplest path:
+```bash
+gh pr create --base main --head <branch> --title "…" --body "…"
+gh pr checks <n>     # watch CI
+gh run watch <id> --exit-status
+```
+If `gh` is **not** installed (e.g. a headless session), fall back to the GitHub REST API with the session
+token, and note that pushes route through the session's git proxy:
 ```bash
 curl -sS -X POST \
   -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
@@ -39,8 +45,7 @@ curl -sS -X POST \
 ```
 If the API returns *"GitHub access to this repository is not enabled for this session"*, the repo has to
 be attached with push access first (an `add_repo`/session-permission step the user performs) — surface
-that to the user rather than routing around it. When `gh` *is* available, `gh pr create` is equivalent.
-Do **not** create a PR unless the user asked for one.
+that to the user rather than routing around it. Do **not** create a PR unless the user asked for one.
 
 ## 4. Issues are the durable backlog — high-level, what-not-how
 - File an issue when work is a **feature-sized unit** a future session can pick up independently.

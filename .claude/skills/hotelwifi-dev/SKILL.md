@@ -28,19 +28,25 @@ JDK, a missing SDK, absent build-tools). Fix what it reports before touching Gra
 
 ## 2. Gradle tasks
 ```bash
-./gradlew check          # lint + unit tests
-./gradlew assembleDebug  # debug APK → app/build/outputs/apk/debug/
-./gradlew assembleRelease # needs signing config (roadmap item)
+./gradlew check                    # lint + unit tests
+./gradlew assembleDebug            # debug APK → app/build/outputs/apk/debug/
+./gradlew connectedDebugAndroidTest # instrumented UI tests (needs a booted emulator)
+./gradlew assembleRelease          # needs signing config (roadmap item)
 ```
+Validate every change live in the emulator and cover it with a functional test — see the
+[`hotelwifi-run`](../hotelwifi-run/SKILL.md) skill.
 
 ## 3. Run it
 **Emulator (API 36 is the TV ceiling — there is no API-37 TV image yet):**
+The easy path is `scripts/run-emulator.sh` (build → boot → install → launch → screenshot); see the
+[`hotelwifi-run`](../hotelwifi-run/SKILL.md) skill. Manual equivalent:
 ```bash
 sdkmanager "system-images;android-36;android-tv;arm64-v8a"
-avdmanager create avd -n hotelwifi_tv -k "system-images;android-36;android-tv;arm64-v8a" --device tv
+avdmanager create avd -n hotelwifi_tv -k "system-images;android-36;android-tv;arm64-v8a" --device tv_1080p
 emulator -avd hotelwifi_tv
 ./gradlew installDebug
 ```
+> Device profile id is **`tv_1080p`** (not `tv`).
 **Real Android TV (primary on-device path — TV has no browser to sideload with):**
 ```bash
 adb connect <tv-ip>:5555

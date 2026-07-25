@@ -9,6 +9,8 @@ tvMaterial = "1.1.0"
 activityCompose = "1.13.0"
 coreKtx = "1.15.0"
 lifecycle = "2.9.0"
+androidxTestExt = "1.2.1"
+espresso = "3.6.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -24,8 +26,14 @@ compose-foundation = { group = "androidx.compose.foundation", name = "foundation
 
 androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
 
-# Test
+# Test (unit)
 junit = { group = "junit", name = "junit", version = "4.13.2" }
+
+# Test (instrumented / on-device UI)
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExt" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 
 [plugins]
 # AGP 9 has built-in Kotlin — do NOT add org.jetbrains.kotlin.android here (see SPEC §8 / dev skill).
