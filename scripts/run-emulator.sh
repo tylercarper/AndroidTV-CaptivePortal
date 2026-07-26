@@ -74,14 +74,14 @@ fi
 
 # --- ensure AVD ---
 if ! "$EMULATOR" -list-avds 2>/dev/null | grep -qx "$AVD_NAME"; then
-  info "Creating AVD $AVD_NAME…"
+  info "Creating AVD ${AVD_NAME}…"
   echo "no" | "$AVDMGR" create avd -n "$AVD_NAME" -k "$SYS_IMAGE" --device "$DEVICE_PROFILE" \
     || die "failed to create AVD"
 fi
 
 # --- boot emulator if not already running ---
 if ! "$ADB" devices | grep -q "emulator-.*device"; then
-  info "Booting emulator $AVD_NAME…"
+  info "Booting emulator ${AVD_NAME}…"
   WIN=""; [ "$HEADLESS" -eq 1 ] && WIN="-no-window"
   nohup "$EMULATOR" -avd "$AVD_NAME" -no-snapshot-load -gpu swiftshader_indirect -no-boot-anim $WIN \
     >build/emulator.log 2>&1 &
