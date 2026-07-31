@@ -27,9 +27,13 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import androidx.lifecycle.lifecycleScope
+import com.hotelwifi.discovery.DiscoveryController
+import com.hotelwifi.discovery.DiscoveryOutcome
 import com.hotelwifi.webview.PortalScreen
 import com.hotelwifi.webview.PortalWebView
 import com.hotelwifi.webview.isPortalKey
+import kotlinx.coroutines.launch
 
 /**
  * Single-activity entry point for both paths described in SPEC §4:
@@ -48,6 +52,11 @@ class MainActivity : ComponentActivity() {
 
     // Which screen we're on. null = home; a URL = the portal browser. Drives both the UI and back.
     private var portalUrl by mutableStateOf<String?>(null)
+
+    // Home-screen discovery status shown to the user while/after "Detect" runs.
+    private var detectStatus by mutableStateOf<DetectStatus>(DetectStatus.Idle)
+
+    private val discovery by lazy { DiscoveryController(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,13 +83,15 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             HotelWifiTheme {
-                // Prototype navigation: home ↔ portal browser. Real discovery (#3) will supply the
-                // URL; until then the launched-via-intent URL, or a demo URL, seeds the browser.
+                // Home ↔ portal browser. "Detect" runs the discovery engine (§5); Manual opens the
+                // browser directly. The directory (#5) will supply a picker later.
                 val current = portalUrl
                 if (current == null) {
                     HomeScreen(
                         launchedFromPortal = launchedFromPortal,
                         portalUrlFromIntent = portalUrlFromIntent,
+                        detectStatus = detectStatus,
+                        onDetect = { runDetect(portalUrlFromIntent) },
                         onOpenPortal = { portalUrl = it },
                     )
                 } else {
@@ -93,6 +104,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Run the discovery engine and, on success, open the winning URL in the D-pad WebView (§6). */
+    private fun runDetect(intentUrl: String?) {
+        if (detectStatus is DetectStatus.Searching) return
+        detectStatus = DetectStatus.Searching
+        lifecycleScope.launch {
+            when (val outcome = discovery.detect(intentUrl)) {
+                is DiscoveryOutcome.Found -> {
+                    detectStatus = DetectStatus.Idle
+                    portalUrl = outcome.url // keeps the network bound for the WebView (SPEC §3)
+                }
+                is DiscoveryOutcome.NotFound -> {
+                    discovery.release()
+                    detectStatus = DetectStatus.NotFound(clear = outcome.clear)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        discovery.release() // never leave the process stranded off-network (SPEC §3)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val wv = portalWebView
         if (wv != null && isPortalKey(keyCode) && wv.onKeyDownDispatch(keyCode, event)) {
@@ -102,8 +136,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Demo URL used by the prototype until the discovery engine (#3) supplies a real portal URL. */
+/** Demo URL used by Manual until the directory / manual-entry UI (#5) lands. */
 const val DEMO_PORTAL_URL = "https://example.com/"
+
+/** Home-screen state for the "Detect" flow (SPEC §5). */
+sealed interface DetectStatus {
+    data object Idle : DetectStatus
+    data object Searching : DetectStatus
+    data class NotFound(val clear: Boolean) : DetectStatus
+}
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -121,6 +162,8 @@ fun HomeScreen(
     launchedFromPortal: Boolean,
     portalUrlFromIntent: String?,
     modifier: Modifier = Modifier,
+    detectStatus: DetectStatus = DetectStatus.Idle,
+    onDetect: () -> Unit = {},
     onOpenPortal: (String) -> Unit = {},
 ) {
     Column(
@@ -143,18 +186,34 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(32.dp))
 
-        // The three entry points from SPEC §4. Detect is the default focused control.
-        // Prototype (#4): Detect/Manual open the D-pad WebView with a demo URL (or the intent URL);
-        // the discovery engine (#3) and directory/manual entry (#5) will supply real URLs later.
+        // The three entry points from SPEC §4. Detect (default focus) runs the discovery engine (§5);
+        // Manual opens the browser directly. Directory picker is #5.
         Row3(
             first = {
-                Button(onClick = { onOpenPortal(portalUrlFromIntent ?: DEMO_PORTAL_URL) }) {
-                    Text("Detect")
+                Button(
+                    onClick = onDetect,
+                    enabled = detectStatus !is DetectStatus.Searching,
+                ) {
+                    Text(if (detectStatus is DetectStatus.Searching) "Searching…" else "Detect")
                 }
             },
             second = { Button(onClick = { /* TODO(#5): browse portals.json directory */ }) { Text("Directory") } },
             third = { Button(onClick = { onOpenPortal(DEMO_PORTAL_URL) }) { Text("Manual") } },
         )
+
+        // Discovery status line.
+        val status = detectStatus
+        if (status is DetectStatus.NotFound) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = if (status.clear) {
+                    "No sign-in page found — this network may already be online."
+                } else {
+                    "No sign-in page found. Try Manual to enter the URL."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 

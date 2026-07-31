@@ -1,0 +1,47 @@
+[
+  {
+    "id": "generic-guestinternet",
+    "label": "GuestInternet (multi-tenant, Hilton/Marriott)",
+    "ssidHints": [],
+    "urls": ["http://secure.guestinternet.com/"],
+    "confidence": 0.5,
+    "lastVerified": "2026-07",
+    "source": "https://help.dnsfilter.com/hc/en-us/articles/13124351011731"
+  },
+  {
+    "id": "marriott",
+    "label": "Marriott / Bonvoy",
+    "ssidHints": ["marriott", "bonvoy", "_guest"],
+    "urls": ["http://marriottwifi.com/", "http://www.marriottwifi.com/"],
+    "confidence": 0.5,
+    "lastVerified": "2026-07",
+    "source": "https://help.marriott.com/s/article/access-hotel-wifi"
+  },
+  {
+    "id": "hilton",
+    "label": "Hilton / Honors",
+    "ssidHints": ["hilton", "hhonors", "honors"],
+    "urls": ["http://hiltonwifi.com/"],
+    "confidence": 0.5,
+    "lastVerified": "2026-07",
+    "source": "https://freewifi.one/hilton/"
+  },
+  {
+    "id": "ihg",
+    "label": "IHG Connect",
+    "ssidHints": ["ihg", "ihgconnect"],
+    "urls": ["http://connect.edge.ihg.com/"],
+    "confidence": 0.5,
+    "lastVerified": "2026-07",
+    "source": "https://freewifi.one/ihg/"
+  },
+  {
+    "id": "hyatt",
+    "label": "Hyatt (Freebird)",
+    "ssidHints": ["hyatt"],
+    "urls": ["http://svc-freebird.hyatt.com/"],
+    "confidence": 0.4,
+    "lastVerified": "2026-07",
+    "source": "https://svc-freebird.hyatt.com/freebird/content/help"
+  }
+]
