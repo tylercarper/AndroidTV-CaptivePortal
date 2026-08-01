@@ -61,7 +61,10 @@ dependencies {
     // TV Material — do not mix with androidx.compose.material3 (SPEC §8).
     implementation(libs.androidx.tv.material)
 
+    implementation(libs.kotlinx.coroutines.android)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 
     // Instrumented UI tests — run on the emulator via connectedDebugAndroidTest.
     androidTestImplementation(libs.androidx.test.ext.junit)
